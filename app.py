@@ -14,7 +14,8 @@ from src.models import user_model, keystroke_model
 
 app = Flask(__name__)
 app.config.from_object(Config)
-app.secret_key = Config.SECRET_KEY or 'sequential-mahalanobis-svm-secure-key-123'
+# Tanpa SECRET_KEY di .env, pakai kunci acak: aman, tapi semua sesi berakhir saat server dimulai ulang
+app.secret_key = Config.SECRET_KEY or secrets.token_hex(32)
 
 
 # Biometric Engine Instance
@@ -368,5 +369,5 @@ def async_train_user_model(user_id, history):
         log_access('ai_training.log', f"{time.strftime('%Y-%m-%d %H:%M:%S')} | TRAIN_EXCEPTION | User: {user_id}", str(e))
 
 if __name__ == '__main__':
-    app.run(debug=True, port=8000)
+    app.run(debug=os.getenv('FLASK_DEBUG') == '1', port=8000)
 
